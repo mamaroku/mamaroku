@@ -1884,8 +1884,9 @@ const FR_SMALL=new Set([...'ゃゅょっぁぃぅぇぉゎャュョッァィゥ�
 function frRenderCanvas(){
   const raw=document.getElementById('fr-text').value;
   // スペースだけの行はそのまま残す（空白の枠だけを作れるように）。文字がある行は前後の空白を削る
-  // 半角スペースは細すぎて枠がほとんど広がらないので、スペースだけの行では全角（1文字分）として扱う
-  let lines=raw.split('\n').map(s=>s.trim()===''?s.replace(/[^\n]/g,'　'):s.trim()).filter(s=>s!=='');
+  // 前後のスペースも消さずに残す（文字のあとに空白を作ったり、空白だけの枠を作れるように）
+  // 前後のスペースは半角でも1文字分（全角）の幅にする。文字の間のスペースは入力どおり
+  let lines=raw.split('\n').map(s=>s.replace(/^\s+|\s+$/g,m=>'　'.repeat(m.length))).filter(s=>s!=='');
   if(!lines.length)lines=['ここに入力'];
   const fs=72, sp=fs*0.1;
   const font=`${frWeight} ${fs}px ${FR_FONTS[frFont]}`;
