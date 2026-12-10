@@ -506,6 +506,7 @@ $('#file').onchange=async e=>{
   for(let k=0;k<targets.length&&k<files.length;k++){const img=await loadImg(files[k]);photos[targets[k]]={img,ox:0,oy:0,z:1};}
   sel=-1;draw();
 };
+function pngBlobSync(c){const b=atob(c.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:'image/png'});}
 const loadImg=f=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f);});
 let replacing=false;
 document.querySelectorAll('#bgsw button').forEach(b=>b.onclick=()=>{bgOn=b.dataset.bg==='1';document.querySelectorAll('#bgsw button').forEach(x=>x.classList.toggle('on',x===b));draw();});
@@ -514,9 +515,11 @@ $('#sb-remove').onclick=()=>{photos[sel]=null;sel=-1;draw();};
 $('#again').onclick=()=>{$('#s-edit').classList.remove('on');$('#s-gacha').classList.add('on');scrollTo(0,0);spin();};
 $('#save').onclick=async()=>{
   const out=document.createElement('canvas');out.width=1080;out.height=CH;render(out.getContext('2d'),tpl,photos,{placeholder:false,noBg:!bgOn});
-  const blob=await new Promise(r=>out.toBlob(r,'image/png'));const name=`mamaroku_gacha_${String(tpl.no).padStart(2,'0')}${bgOn?'':'_nobg'}.png`;
+  // iPad/iPhone：共有シート（コピー・画像を保存・Goodnotes）を出す。
+  // iPadOSのSafariはUAが「Mac」なのでUAではなくタッチ対応で見分ける。toBlobを待つとタップの許可が切れるので同期で作る（photocutのSAVEと同じ）
+  const blob=pngBlobSync(out);const name=`mamaroku_gacha_${String(tpl.no).padStart(2,'0')}${bgOn?'':'_nobg'}.png`;
   const file=new File([blob],name,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/.test(navigator.userAgent)){try{await navigator.share({files:[file]});return;}catch(err){if(err.name==='AbortError')return;}}
+  if(navigator.maxTouchPoints>0&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return;}catch(err){if(err.name==='AbortError')return;}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
 };
 ready.then(()=>{$('#machine').querySelectorAll('text').forEach(t=>t.style.fontFamily='Choco');});
