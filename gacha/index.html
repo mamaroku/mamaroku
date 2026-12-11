@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>テンプレガチャ｜mamaroku（試作）</title>
 <script src="assets.js"></script>
 <style>
@@ -53,6 +53,26 @@ header{text-align:center;margin-bottom:6px}
 #bgsw button.on{background:var(--ink);color:#fff}
 #cv.clear{background:repeating-conic-gradient(#ece8e1 0 25%,#fff 0 50%) 0 0/20px 20px}
 .proto{position:fixed;left:8px;bottom:8px;font-size:11px;background:var(--ink);color:#fff;padding:3px 8px;border-radius:6px;opacity:.7}
+/* 編集画面は画面の高さに収める（iPadのSlide Overで下のボタンがSafariのバーに隠れないように・2026-12-11）
+   キャンバスは残りの高さに合わせて fitCv() で縮める。下には Safari のバーぶんの余白を取る */
+body.editing{min-height:0;height:100dvh;overflow:hidden}
+body.editing .app{height:100dvh;display:flex;flex-direction:column;padding:10px 14px calc(env(safe-area-inset-bottom) + 14px)}
+body.editing #s-edit.on{display:flex;flex-direction:column;flex:1;min-height:0}
+body.editing #wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;max-width:none}
+body.editing #cv{width:auto}
+body.editing .tip{margin-top:6px}
+body.editing .btn{margin:6px 0;padding:11px 10px}
+body.editing .btn.sub2{padding:9px}
+body.editing #bgsw{margin:8px auto 4px}
+/* 幅が狭い（Slide Over・iPhone）とき：タイトルを小さく、説明は1行、下はバーの高さぶん空ける */
+@media (max-width:560px){
+  body.editing header{margin-bottom:2px}
+  body.editing header .en{font-size:26px}
+  body.editing header .sub{display:none}
+  body.editing .tip br,body.editing .tip .tip2{display:none}
+  body.editing .app{padding-bottom:calc(env(safe-area-inset-bottom) + 78px)}
+  body.editing .proto{display:none}
+}
 </style>
 </head>
 <body>
@@ -95,7 +115,7 @@ header{text-align:center;margin-bottom:6px}
     <div id="wrap"><canvas id="cv" width="1080" height="1528"></canvas></div>
     <div id="bgsw"><button data-bg="1" class="on">背景あり</button><button data-bg="0">背景なし</button></div>
     <div id="slotbar"><button id="sb-change">写真をかえる</button><button id="sb-remove">はずす</button></div>
-    <p class="tip">枠をタップして写真を入れてね（まとめて選べます）<br>ドラッグで位置、ピンチ（パソコンはホイール）で大きさ</p>
+    <p class="tip">枠をタップして写真を入れてね<span class="tip2">（まとめて選べます）</span><br><span class="tip2">ドラッグで位置、ピンチ（パソコンはホイール）で大きさ</span></p>
     <button class="btn" id="save">画像を保存する</button>
     <button class="btn sub2" id="again">もう一回まわす（写真はそのまま）</button>
   </section>
@@ -646,7 +666,12 @@ let bgOn=true;
 function draw(){cv.classList.toggle('clear',!bgOn);render(ctx,tpl,photos,{placeholder:true,sel,noBg:!bgOn});$('#slotbar').style.display=sel>=0&&photos[sel]?'flex':'none';}
 function openEditor(t){tpl=t;sel=-1;photos.forEach(p=>p&&(p.ox=p.oy=0,p.z=1));
   $('#tname').innerHTML=`<small>No.${String(t.no).padStart(2,'0')}</small>${t.name}`;
-  $('#s-gacha').classList.remove('on');$('#s-edit').classList.add('on');draw();scrollTo(0,0);}
+  $('#s-gacha').classList.remove('on');$('#s-edit').classList.add('on');document.body.classList.add('editing');fitCv();draw();scrollTo(0,0);}
+// キャンバスを残りの高さ・幅に収まる大きさにする（縦横比はそのまま）
+function fitCv(){if(!document.body.classList.contains('editing')){cv.style.width='';cv.style.height='';return;}
+  cv.style.width='0';cv.style.height='0';
+  const w=$('#wrap'),r=w.getBoundingClientRect(),k=Math.min(r.width/1080,r.height/CH);cv.style.width=(1080*k)+'px';cv.style.height=(CH*k)+'px';}
+window.addEventListener('resize',fitCv);if(window.visualViewport)visualViewport.addEventListener('resize',fitCv);
 function toCanvas(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1080/r.width,(e.clientY-r.top)*CH/r.height];}
 function hit(x,y){const ss=slotsOf(tpl);for(let i=ss.length-1;i>=0;i--){const it=ss[i],{w,h}=slotSize(it),a=-(it.r||0)*Math.PI/180;
   const dx=x-it.x,dy=y-it.y,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a)-(it.dy||0);
@@ -683,7 +708,7 @@ let replacing=false;
 document.querySelectorAll('#bgsw button').forEach(b=>b.onclick=()=>{bgOn=b.dataset.bg==='1';document.querySelectorAll('#bgsw button').forEach(x=>x.classList.toggle('on',x===b));draw();});
 $('#sb-change').onclick=()=>{pickFor=sel;replacing=true;$('#file').click();};
 $('#sb-remove').onclick=()=>{photos[sel]=null;sel=-1;draw();};
-$('#again').onclick=()=>{$('#s-edit').classList.remove('on');$('#s-gacha').classList.add('on');scrollTo(0,0);spin();};
+$('#again').onclick=()=>{$('#s-edit').classList.remove('on');$('#s-gacha').classList.add('on');document.body.classList.remove('editing');fitCv();scrollTo(0,0);spin();};
 $('#save').onclick=async()=>{
   const out=document.createElement('canvas');out.width=1080;out.height=CH;render(out.getContext('2d'),tpl,photos,{placeholder:false,noBg:!bgOn});
   // iPad/iPhone：共有シート（コピー・画像を保存・Goodnotes）を出す。
