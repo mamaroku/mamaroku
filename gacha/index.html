@@ -550,6 +550,8 @@ function drawPin(c,it){
   c.strokeStyle='#6f6f6b';c.lineWidth=2;c.beginPath();c.arc(0,-h*.055,w*.22,0,7);c.stroke();
 }
 function render(c,tpl,photos,opt={}){
+  // 背景なしのときは前の絵を消してから描く（消さないと「もう一回まわす」で前のテンプレが残って重なった・2026-12-11）
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);
   if(!opt.noBg)drawBg(c,tpl.bg);let si=0;
   for(const it of tpl.items){
     c.save();c.translate(it.x,it.y);c.rotate((it.r||0)*Math.PI/180);if(it.dy)c.translate(0,it.dy);
