@@ -339,7 +339,7 @@ const TPL=[
  {name:'ふんわりラベンダー',rare:2,bg:{dots:'#f4f0f5',dot:'#e2d8e4',step:60},items:[
    {t:'slot',style:'capsule',deco:'frm02',x:540,y:764,w:640,h:1066,r:-2}]},
  {name:'リボンのおてがみ',rare:3,bg:{check:'#fbf6ef',line:'rgba(204,151,164,.22)',step:60},items:[
-   {t:'slot',style:'capsule',deco:'frm03',x:540,y:764,w:640,h:1066,r:0}]},
+   {t:'slot',style:'rrect',rad:50,deco:'frm03',x:522.4,y:759.4,w:644,h:1029,r:0,dw:640,ddx:17.6,ddy:4.6}]},
  {name:'リボンのだえん',rare:3,bg:{color:'#f6ece9'},items:[
    {t:'slot',style:'capsule',deco:'frm04',x:540,y:764,w:640,h:1066,r:0}]},
  {name:'なみなみブルー',rare:2,bg:{stripe:'#eef2f4',line:'#e0e8ec',step:40},items:[
@@ -536,6 +536,7 @@ function render(c,tpl,photos,opt={}){
       if(it.frame){shadow(c,true);c.fillStyle='rgba(0,0,0,.01)';c.fillRect(-w/2,-h/2,w,h);shadow(c,false);}
       c.save();c.beginPath();
       if(it.style==='circle')c.arc(0,0,w/2,0,7);
+      else if(it.style==='rrect'){const R=it.rad;c.moveTo(-w/2+R,-h/2);c.arcTo(w/2,-h/2,w/2,h/2,R);c.arcTo(w/2,h/2,-w/2,h/2,R);c.arcTo(-w/2,h/2,-w/2,-h/2,R);c.arcTo(-w/2,-h/2,w/2,-h/2,R);c.closePath();}
       else if(it.style==='capsule'){const R=w/2;c.moveTo(-R,-h/2+R);c.arc(0,-h/2+R,R,Math.PI,0);c.lineTo(R,h/2-R);c.arc(0,h/2-R,R,0,Math.PI);c.closePath();}
       else c.rect(-w/2-1,-h/2-1,w+2,h+2);
       if(it.style==='mask'){c.restore();c.save();
@@ -545,7 +546,7 @@ function render(c,tpl,photos,opt={}){
         g.globalCompositeOperation='destination-in';g.drawImage(IMG[it.mask],0,0,w,h);c.drawImage(o,-w/2,-h/2);c.restore();}
       else{c.clip();drawPhoto(c,w+2,h+2,p,opt.placeholder);c.restore();}
       if(it.frame){const f=it.frame;c.drawImage(IMG[f.k],-w/2-f.x0*FW,-h/2-f.y0*FH,FW,FH);}
-      if(it.deco){const g=FRM[it.deco];c.drawImage(IMG[it.deco],g[0]*w,g[1]*w,(g[2]-g[0])*w,(g[3]-g[1])*w);}
+      if(it.deco){const g=FRM[it.deco],W=it.dw||w,X=it.ddx||0,Y=it.ddy||0;c.drawImage(IMG[it.deco],X+g[0]*W,Y+g[1]*W,(g[2]-g[0])*W,(g[3]-g[1])*W);}
       if(opt.sel===si){c.strokeStyle='#e2da2a';c.lineWidth=10;c.setLineDash([26,18]);
         if(it.style==='circle'){c.beginPath();c.arc(0,0,w/2+4,0,7);c.stroke();}else c.strokeRect(-w/2-4,-h/2-4,w+8,h+8);}
       it._si=si;si++;
