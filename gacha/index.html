@@ -480,7 +480,7 @@ TPL.forEach(t=>{const b=BBOX[t.no];if(!b)return;const MX=60,MY=70,bw=b[2]-b[0],b
 // 元の番号は t.orig（BBOXのキー）。ガチャに出る番号 t.no は1枚のものだけで振り直す。戻すときはこの3行を消す
 const ALL_TPL=TPL.slice();
 // 2026-12-11 写真1枚でも外すもの（kumiさん）
-const DROP=['ノートのきれはし','バインダーよこながく'];
+const DROP=['ノートのきれはし','バインダーよこながく','ネガいちまい','ネガふたこま','ひもとクリップ']; // 後ろ3つは2026-12-11に外した
 // 2026-12-11 元の1〜30番（赤枠の20種）はkumiさんのIllustratorテンプレに置き換え→ガチャから外す
 TPL.splice(0,TPL.length,...ALL_TPL.filter(t=>t.no>30&&(t.multi||t.items.filter(i=>i.t==='slot').length===1)&&!DROP.includes(t.name)));
 TPL.forEach((t,i)=>{t.orig=t.no;t.no=i+1;});
