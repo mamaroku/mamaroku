@@ -371,7 +371,9 @@ TPL.forEach(t=>{const b=BBOX[t.no];if(!b)return;const MX=60,MY=70,bw=b[2]-b[0],b
 // 2026-12-10 いったん写真1枚のテンプレだけにする（kumiさん）。2枚以上のデザインは消さずに ALL_TPL に残してある。
 // 元の番号は t.orig（BBOXのキー）。ガチャに出る番号 t.no は1枚のものだけで振り直す。戻すときはこの3行を消す
 const ALL_TPL=TPL.slice();
-TPL.splice(0,TPL.length,...ALL_TPL.filter(t=>t.items.filter(i=>i.t==='slot').length===1));
+// 2026-12-11 写真1枚でも外すもの（kumiさん）
+const DROP=['ノートのきれはし','バインダーよこながく'];
+TPL.splice(0,TPL.length,...ALL_TPL.filter(t=>t.items.filter(i=>i.t==='slot').length===1&&!DROP.includes(t.name)));
 TPL.forEach((t,i)=>{t.orig=t.no;t.no=i+1;});
 const FRAME={film:{k:'frameFilm',x0:92/849,y0:99/888,x1:749/849,y1:787/888},
              insta:{k:'frameInsta',x0:147/1093,y0:121/1357,x1:949/1093,y1:1082/1357}};
