@@ -375,8 +375,61 @@ const TPL=[
    {t:'slot',style:'polaroid',x:580,y:800,w:600,h:700,r:3},
    {t:'pin',x:182,y:412,w:46,r:-4},
    {t:'pin',x:580,y:432,w:46,r:3}]},
+ // 2026-12-11 kumiさんの Illustrator テンプレ16種（3.印刷保管/テンプレガチャ.ai）。背景は今の背景からガチャのたびにランダム
+ {name:'こげちゃのきって',rare:1,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg01m0',x:540.0,y:763.5,w:504,h:687},
+   {t:'img',k:'tg01',x:544.5,y:768.5,w:585}]},
+ {name:'しろいきって',rare:1,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg02m0',x:540.0,y:764.0,w:502,h:514},
+   {t:'img',k:'tg02',x:545.0,y:768.5,w:594}]},
+ {name:'マステでとめて',rare:1,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg03m0',x:528.0,y:756.0,w:530,h:692},
+   {t:'img',k:'tg03',x:540.0,y:763.5,w:624}]},
+ {name:'グラフ用紙とかさねて',rare:1,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg04m0',x:528.0,y:756.5,w:576,h:727},
+   {t:'img',k:'tg04',x:575.0,y:802.0,w:732}]},
+ {name:'クリップボード',rare:2,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg05m0',x:507.5,y:755.5,w:577,h:729},
+   {t:'img',k:'tg05',x:512.5,y:721.5,w:647}]},
+ {name:'ネガよこ',rare:2,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg06m0',x:540.5,y:763.5,w:667,h:495},
+   {t:'img',k:'tg06',x:539.5,y:763.5,w:703}]},
+ {name:'ネガ2こま',rare:3,multi:true,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg07m0',x:540.0,y:496.5,w:608,h:467},
+   {t:'slot',style:'mask',mask:'tg07m1',x:540.0,y:1031.0,w:608,h:468},
+   {t:'img',k:'tg07',x:539.5,y:763.5,w:641}]},
+ {name:'ひもでつるして',rare:2,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg08m0',x:545.5,y:743.0,w:543,h:674},
+   {t:'img',k:'tg08',x:521.5,y:790.5,w:745}]},
+ {name:'クリップとやぶれ紙',rare:2,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg09m0',x:503.5,y:756.5,w:577,h:739},
+   {t:'img',k:'tg09',x:526.0,y:733.0,w:684}]},
+ {name:'ノートとマステ',rare:1,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg10m0',x:528.0,y:838.0,w:530,h:692},
+   {t:'img',k:'tg10',x:500.5,y:841.0,w:667}]},
+ {name:'チェキとマステ',rare:2,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg11m0',x:539.0,y:723.5,w:488,h:657},
+   {t:'img',k:'tg11',x:541.0,y:768.5,w:672}]},
+ {name:'フィルムマウント',rare:2,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg12m0',x:537.0,y:762.5,w:544,h:571},
+   {t:'img',k:'tg12',x:539.0,y:792.0,w:674}]},
+ {name:'チェキとテープ',rare:1,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg13m0',x:542.0,y:700.5,w:562,h:635},
+   {t:'img',k:'tg13',x:543.5,y:712.0,w:663}]},
+ {name:'ネガたて',rare:2,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg14m0',x:540.0,y:764.0,w:496,h:668},
+   {t:'img',k:'tg14',x:540.0,y:763.5,w:570}]},
+ {name:'ポラロイドとタグ',rare:3,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg15m0',x:545.0,y:707.0,w:648,h:758},
+   {t:'img',k:'tg15',x:564.0,y:832.5,w:788}]},
+ {name:'ポラロイドとカメラ',rare:3,randBg:true,bg:null,items:[
+   {t:'slot',style:'mask',mask:'tg16m0',x:537.0,y:707.0,w:646,h:758},
+   {t:'img',k:'tg16',x:562.0,y:763.0,w:782}]},
 ];
 TPL.forEach((t,i)=>t.no=i+1);
+// 背景の候補＝元の30種の背景。randBg のテンプレは最初は番号順に割り当て（書き出し用）、ガチャのたびに引き直す
+const BGS=TPL.filter(t=>t.no<=30).map(t=>t.bg);
+TPL.filter(t=>t.randBg).forEach((t,i)=>t.bg=BGS[(i*7)%BGS.length]);
 // プランナーに貼る用：日付はページ側にあるので入れない（2026-12-10）
 // 2026-12-11 文字はすべて消す（kumiさん）。データは残してあるので、戻すときはこの1行を消す
 TPL.forEach(t=>t.items=t.items.filter(it=>it.t!=='text'));
@@ -390,7 +443,8 @@ TPL.forEach(t=>{const b=BBOX[t.no];if(!b)return;const MX=60,MY=70,bw=b[2]-b[0],b
 const ALL_TPL=TPL.slice();
 // 2026-12-11 写真1枚でも外すもの（kumiさん）
 const DROP=['ノートのきれはし','バインダーよこながく'];
-TPL.splice(0,TPL.length,...ALL_TPL.filter(t=>(t.multi||t.items.filter(i=>i.t==='slot').length===1)&&!DROP.includes(t.name)));
+// 2026-12-11 元の1〜30番（赤枠の20種）はkumiさんのIllustratorテンプレに置き換え→ガチャから外す
+TPL.splice(0,TPL.length,...ALL_TPL.filter(t=>t.no>30&&(t.multi||t.items.filter(i=>i.t==='slot').length===1)&&!DROP.includes(t.name)));
 TPL.forEach((t,i)=>{t.orig=t.no;t.no=i+1;});
 const FRAME={film:{k:'frameFilm',x0:92/849,y0:99/888,x1:749/849,y1:787/888},
              insta:{k:'frameInsta',x0:147/1093,y0:121/1357,x1:949/1093,y1:1082/1357}};
@@ -483,7 +537,12 @@ function render(c,tpl,photos,opt={}){
       if(it.style==='circle')c.arc(0,0,w/2,0,7);
       else if(it.style==='capsule'){const R=w/2;c.moveTo(-R,-h/2+R);c.arc(0,-h/2+R,R,Math.PI,0);c.lineTo(R,h/2-R);c.arc(0,h/2-R,R,0,Math.PI);c.closePath();}
       else c.rect(-w/2-1,-h/2-1,w+2,h+2);
-      c.clip();drawPhoto(c,w+2,h+2,p,opt.placeholder);c.restore();
+      if(it.style==='mask'){c.restore();c.save();
+        // 写真の形（kumiさんのテンプレから取り出した白黒の型）で切り抜く
+        const o=document.createElement('canvas');o.width=Math.ceil(w);o.height=Math.ceil(h);const g=o.getContext('2d');
+        g.translate(w/2,h/2);drawPhoto(g,w,h,p,opt.placeholder);g.setTransform(1,0,0,1,0,0);
+        g.globalCompositeOperation='destination-in';g.drawImage(IMG[it.mask],0,0,w,h);c.drawImage(o,-w/2,-h/2);c.restore();}
+      else{c.clip();drawPhoto(c,w+2,h+2,p,opt.placeholder);c.restore();}
       if(it.frame){const f=it.frame;c.drawImage(IMG[f.k],-w/2-f.x0*FW,-h/2-f.y0*FH,FW,FH);}
       if(it.deco){const g=FRM[it.deco];c.drawImage(IMG[it.deco],g[0]*w,g[1]*w,(g[2]-g[0])*w,(g[3]-g[1])*w);}
       if(opt.sel===si){c.strokeStyle='#e2da2a';c.lineWidth=10;c.setLineDash([26,18]);
@@ -510,7 +569,8 @@ let busy=false,current=null,lastNo=0;
 function pick(){
   const r=Math.random(),rare=r<.12?3:r<.45?2:1;
   let pool=TPL.filter(t=>t.rare===rare&&t.no!==lastNo);if(!pool.length)pool=TPL.filter(t=>t.no!==lastNo);
-  const t=pool[Math.floor(Math.random()*pool.length)];lastNo=t.no;return t;
+  const t=pool[Math.floor(Math.random()*pool.length)];lastNo=t.no;
+  if(t.randBg)t.bg=BGS[Math.floor(Math.random()*BGS.length)];return t;
 }
 async function spin(){
   if(busy)return;busy=true;idle=false;$('#spin').disabled=true;$('#hint').textContent='カタカタ…';
