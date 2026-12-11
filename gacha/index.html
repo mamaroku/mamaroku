@@ -353,28 +353,29 @@ const TPL=[
    {t:'img',k:'labelBracket',x:770,y:1450,w:460,r:3},
    {t:'text',s:'wonder',font:'Choco',size:96,x:770,y:1430,r:3},
    {t:'text',s:D_DOT,font:'Milk',size:42,x:770,y:1505,r:3}]},
+ // 2026-12-11 frm02/05/06/07/09/10 は写真をフレームの内側の形で切り抜く（フレームから約7px内側・kumiさん）
  // 2026-12-11 フレームは切り抜きより少し外側に（dw＝フレームの大きさ。切り抜きの外周から約14px離す。kumiさん）
  // 2026-12-11 カプセル型に切り抜いた写真＋フレーム12種（シェイプは Desktop/frame_0012、フレームは 3.印刷保管/フレーム）
  {name:'てんてんのまど',rare:1,bg:{grid:'#f5f2ed',line:'#e2dbd0',step:54},items:[
    {t:'slot',style:'capsule',deco:'frm01',x:540,y:764,w:640,h:1066,r:0,dw:705.7,ddx:4.6,ddy:4.6}]},
  {name:'ふんわりラベンダー',rare:2,bg:{dots:'#f4f0f5',dot:'#e2d8e4',step:60},items:[
-   {t:'slot',style:'capsule',deco:'frm02',x:540,y:764,w:640,h:1066,r:-2,dw:708.5,ddx:0.0,ddy:-4.6}]},
+   {t:'slot',style:'mask',mask:'frm02m',x:541.8,y:762.7,w:632,h:1036,r:-2},{t:'img',k:'frm02',x:539.9,y:761.1,w:678.9,r:-2}]},
  {name:'リボンのおてがみ',rare:3,bg:{check:'#fbf6ef',line:'rgba(204,151,164,.22)',step:60},items:[
    {t:'slot',style:'rrect',rad:50,deco:'frm03',x:522.4,y:759.4,w:644,h:1029,r:0,dw:640,ddx:17.6,ddy:4.6}]},
  {name:'リボンのだえん',rare:3,bg:{color:'#f6ece9'},items:[
    {t:'slot',style:'capsule',deco:'frm04',x:540,y:764,w:640,h:1066,r:0,dw:795.8,ddx:15.4,ddy:-36.0}]},
  {name:'なみなみブルー',rare:2,bg:{stripe:'#eef2f4',line:'#e0e8ec',step:40},items:[
-   {t:'slot',style:'capsule',deco:'frm05',x:540,y:764,w:640,h:1066,r:2,dw:732.2,ddx:-4.7,ddy:-37.9}]},
+   {t:'slot',style:'mask',mask:'frm05m',x:539.4,y:815.8,w:740,h:1037,r:2},{t:'img',k:'frm05',x:538.0,y:816.1,w:798.5,r:2}]},
  {name:'オレンジのなみ',rare:2,bg:{color:'#f3ebe0'},items:[
-   {t:'slot',style:'capsule',deco:'frm06',x:540,y:764,w:640,h:1066,r:-2,dw:689.2,ddx:-8.9,ddy:0.0}]},
+   {t:'slot',style:'mask',mask:'frm06m',x:545.8,y:756.8,w:706,h:1059,r:-2},{t:'img',k:'frm06',x:543.1,y:728.5,w:777.9,r:-2}]},
  {name:'ゆらゆらグレー',rare:2,bg:{lined:'#fbf9f4',line:'#d9e2e8',margin:'#e8b4b4',step:64},items:[
-   {t:'slot',style:'capsule',deco:'frm07',x:540,y:764,w:640,h:1066,r:0,dw:685.6,ddx:4.4,ddy:4.4}]},
+   {t:'slot',style:'mask',mask:'frm07m',x:543.7,y:754.5,w:711,h:1073,r:0},{t:'img',k:'frm07',x:542.7,y:757.0,w:758.8,r:0}]},
  {name:'しろいてんてん',rare:2,bg:{color:'#92aab7',dark:true},items:[
    {t:'slot',style:'capsule',deco:'frm08',x:540,y:764,w:640,h:1066,r:0,dw:715.9,ddx:0.0,ddy:13.9}]},
  {name:'みどりのふちどり',rare:1,bg:{color:'#e7ece4'},items:[
-   {t:'slot',style:'capsule',deco:'frm09',x:540,y:764,w:640,h:1066,r:-2,dw:758.2,ddx:-4.9,ddy:-14.7}]},
+   {t:'slot',style:'mask',mask:'frm09m',x:542.1,y:771.0,w:576,h:958,r:-2},{t:'img',k:'frm09',x:541.3,y:766.9,w:680.6,r:-2}]},
  {name:'かさねせん',rare:1,bg:{grid:'#f3efe8',line:'#e0d8cc',step:54},items:[
-   {t:'slot',style:'capsule',deco:'frm10',x:540,y:764,w:640,h:1066,r:2,dw:704.4,ddx:-4.6,ddy:-4.6}]},
+   {t:'slot',style:'mask',mask:'frm10m',x:549.4,y:760.6,w:645,h:1015,r:2},{t:'img',k:'frm10',x:542.9,y:758.7,w:748.0,r:2}]},
  {name:'くるくるフチ',rare:2,bg:{dots:'#eef1f3',dot:'#d5dde2',step:56},items:[
    {t:'slot',style:'capsule',deco:'frm11',x:540,y:764,w:640,h:1066,r:0,dw:683.0,ddx:4.4,ddy:-4.4}]},
  {name:'シンプルカプセル',rare:1,bg:{color:'#ffffff'},items:[
