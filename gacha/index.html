@@ -358,6 +358,23 @@ const TPL=[
    {t:'slot',style:'capsule',deco:'frm11',x:540,y:764,w:640,h:1066,r:0}]},
  {name:'シンプルカプセル',rare:1,bg:{color:'#ffffff'},items:[
    {t:'slot',style:'capsule',deco:'frm12',x:540,y:764,w:640,h:1066,r:0}]},
+ // 2026-12-11 追加：フィルムネガ（1こま・2こま）、切手と消印、ひもとクリップ（kumiさん）。1080x1528の座標でそのまま書く
+ {name:'ネガいちまい',rare:2,bg:{grid:'#f3efe8',line:'#e0d8cc',step:54},items:[
+   {t:'neg',x:540,y:764,w:720,h:960,r:-3,frames:[[0,0,560,800]]},
+   {t:'slot',style:'none',flat:true,x:540,y:764,w:560,h:800,r:-3,neg:1}]},
+ {name:'ネガふたこま',rare:3,multi:true,bg:{color:'#e9e3d8'},items:[
+   {t:'neg',x:540,y:764,w:820,h:1160,r:2,frames:[[0,-262,660,484],[0,262,660,484]]},
+   {t:'slot',style:'none',flat:true,x:540,y:764,w:660,h:484,r:2,neg:1,dy:-262},
+   {t:'slot',style:'none',flat:true,x:540,y:764,w:660,h:484,r:2,neg:1,dy:262}]},
+ {name:'きってとけしいん',rare:2,bg:{color:'#e8dcc8'},items:[
+   {t:'slot',style:'scallop',x:530,y:790,w:620,h:780,r:-3},
+   {t:'postmark',x:790,y:380,w:250,r:-14}]},
+ {name:'ひもとクリップ',rare:2,bg:{dots:'#f6f2ec',dot:'#e6ddd0',step:60},items:[
+   {t:'string',x:0,y:0,w:1080,y0:360,y1:346,sag:70},
+   {t:'img',k:'paperTag',x:178,y:655,w:440,r:84},
+   {t:'slot',style:'polaroid',x:580,y:800,w:600,h:700,r:3},
+   {t:'pin',x:182,y:412,w:46,r:-4},
+   {t:'pin',x:580,y:432,w:46,r:3}]},
 ];
 TPL.forEach((t,i)=>t.no=i+1);
 // プランナーに貼る用：日付はページ側にあるので入れない（2026-12-10）
@@ -373,7 +390,7 @@ TPL.forEach(t=>{const b=BBOX[t.no];if(!b)return;const MX=60,MY=70,bw=b[2]-b[0],b
 const ALL_TPL=TPL.slice();
 // 2026-12-11 写真1枚でも外すもの（kumiさん）
 const DROP=['ノートのきれはし','バインダーよこながく'];
-TPL.splice(0,TPL.length,...ALL_TPL.filter(t=>t.items.filter(i=>i.t==='slot').length===1&&!DROP.includes(t.name)));
+TPL.splice(0,TPL.length,...ALL_TPL.filter(t=>(t.multi||t.items.filter(i=>i.t==='slot').length===1)&&!DROP.includes(t.name)));
 TPL.forEach((t,i)=>{t.orig=t.no;t.no=i+1;});
 const FRAME={film:{k:'frameFilm',x0:92/849,y0:99/888,x1:749/849,y1:787/888},
              insta:{k:'frameInsta',x0:147/1093,y0:121/1357,x1:949/1093,y1:1082/1357}};
@@ -407,10 +424,47 @@ function drawPhoto(c,w,h,p,ph){
 }
 // フレームの範囲（カプセルの幅=1、中心=0 の座標）
 const FRM={"frm01": [-0.5382, -0.8574, 0.5369, 0.8606], "frm02": [-0.5304, -0.8503, 0.5304, 0.8412], "frm03": [-0.6856, -0.9376, 0.6223, 0.9272], "frm04": [-0.5627, -0.8121, 0.5427, 0.8114], "frm05": [-0.6242, -0.7694, 0.6235, 0.9324], "frm06": [-0.6009, -0.9861, 0.6145, 0.8755], "frm07": [-0.5886, -0.8852, 0.597, 0.8632], "frm08": [-0.5071, -0.8076, 0.5019, 0.8186], "frm09": [-0.5298, -0.8347, 0.5336, 0.8438], "frm10": [-0.5802, -0.8516, 0.5886, 0.8347], "frm11": [-0.5757, -0.891, 0.5589, 0.8923], "frm12": [-0.5272, -0.847, 0.5097, 0.8354]};
+// ---------- 追加パーツ（2026-12-11） ----------
+// フィルムネガの帯：こげ茶の帯に、両端の送り穴（背景が透ける）と、こまの番号・矢印の小さな印
+function drawNeg(c,it){
+  const W=it.w,H=it.h,o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');
+  g.fillStyle='#2b2521';g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='destination-out';
+  const hw=26,hh=38,step=64,mx=34;
+  for(let y=step/2;y<H;y+=step){for(const x of [mx,W-mx]){rr(g,x-hw/2,y-hh/2,hw,hh,6);g.fill();}}
+  g.globalCompositeOperation='source-over';
+  g.fillStyle='#d58a3c';g.font='600 20px Milk, sans-serif';g.textBaseline='middle';
+  it.frames.forEach((f,i)=>{const fy=H/2+f[1]-f[3]/2,n=String(12+i);
+    g.save();g.translate(W-mx-36,fy+40);g.rotate(Math.PI/2);g.fillText('▸ '+n,0,0);g.restore();
+    g.save();g.translate(mx+36,fy+f[3]-40);g.rotate(-Math.PI/2);g.fillText(n+'A',0,0);g.restore();});
+  c.shadowColor='rgba(40,30,20,.22)';c.shadowBlur=22;c.shadowOffsetY=8;
+  c.drawImage(o,-W/2,-H/2);c.shadowColor='transparent';
+}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+// 消印：二重の丸と、右に流れる波線（文字なし）。インクのかすれを少し
+function drawPostmark(c,it){
+  const R=it.w/2;c.strokeStyle='rgba(58,62,74,.62)';c.lineCap='round';
+  c.lineWidth=7;c.beginPath();c.arc(0,0,R*.62,0,7);c.stroke();
+  c.lineWidth=4;c.beginPath();c.arc(0,0,R*.48,0,7);c.stroke();
+  c.lineWidth=6;for(let k=-2;k<=2;k++){const y=k*R*.2;c.beginPath();c.moveTo(R*.75,y);
+    for(let x=R*.75;x<=R*2.6;x+=6)c.lineTo(x,y+Math.sin((x/R)*7)*R*.06);c.stroke();}
+}
+// 木の洗濯ばさみ：2枚の板と金具。ひもの位置で写真を留める
+function drawPin(c,it){
+  const w=it.w,h=w*3.4;c.shadowColor='rgba(40,30,20,.25)';c.shadowBlur=10;c.shadowOffsetY=4;
+  c.fillStyle='#d8b98f';rr(c,-w/2,-h/2,w,h,w*.18);c.fill();c.shadowColor='transparent';
+  c.fillStyle='#c4a272';c.fillRect(-1.5,-h/2+4,3,h-8);
+  c.fillStyle='#9a9a96';rr(c,-w/2-4,-h*.12,w+8,h*.13,4);c.fill();
+  c.strokeStyle='#6f6f6b';c.lineWidth=2;c.beginPath();c.arc(0,-h*.055,w*.22,0,7);c.stroke();
+}
 function render(c,tpl,photos,opt={}){
   if(!opt.noBg)drawBg(c,tpl.bg);let si=0;
   for(const it of tpl.items){
-    c.save();c.translate(it.x,it.y);c.rotate((it.r||0)*Math.PI/180);
+    c.save();c.translate(it.x,it.y);c.rotate((it.r||0)*Math.PI/180);if(it.dy)c.translate(0,it.dy);
+    if(it.t==='neg'){drawNeg(c,it);c.restore();continue;}
+    if(it.t==='postmark'){drawPostmark(c,it);c.restore();continue;}
+    if(it.t==='pin'){drawPin(c,it);c.restore();continue;}
+    if(it.t==='string'){c.restore();c.save();c.strokeStyle='#8c7b69';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(-20,it.y0);c.quadraticCurveTo(540,(it.y0+it.y1)/2+it.sag*2,1100,it.y1);c.stroke();c.restore();continue;}
     if(it.t==='img'){const im=IMG[it.k],h=it.w*im.height/im.width;shadow(c,false);c.drawImage(im,-it.w/2,-h/2,it.w,h);}
     else if(it.t==='text'){c.fillStyle=opt.noBg?'#3a3735':(it.color||'#3a3735');c.font=`${it.size}px ${it.font}`;c.textAlign=it.align||'center';c.textBaseline='middle';c.fillText(it.s,0,0);}
     else if(it.t==='slot'){
@@ -516,7 +570,7 @@ function openEditor(t){tpl=t;sel=-1;photos.forEach(p=>p&&(p.ox=p.oy=0,p.z=1));
   $('#s-gacha').classList.remove('on');$('#s-edit').classList.add('on');draw();scrollTo(0,0);}
 function toCanvas(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*1080/r.width,(e.clientY-r.top)*CH/r.height];}
 function hit(x,y){const ss=slotsOf(tpl);for(let i=ss.length-1;i>=0;i--){const it=ss[i],{w,h}=slotSize(it),a=-(it.r||0)*Math.PI/180;
-  const dx=x-it.x,dy=y-it.y,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);
+  const dx=x-it.x,dy=y-it.y,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a)-(it.dy||0);
   if(it.style==='circle'?Math.hypot(lx,ly)<=w/2:Math.abs(lx)<=w/2&&Math.abs(ly)<=h/2)return i;}return -1;}
 const ptrs=new Map();let gesture=null;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=toCanvas(e);ptrs.set(e.pointerId,p);
