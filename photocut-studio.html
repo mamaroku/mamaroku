@@ -58,6 +58,8 @@ html,body{height:100%;width:100%;background:var(--bg);font-family:'Zen Kaku Goth
   background:rgba(0,0,0,0.28);padding:8px;gap:6px;
   position:relative;overflow:hidden;
 }
+#ghost{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:40;opacity:0;transition:opacity .35s;}
+#ghost.on{opacity:1;transition:opacity .08s;}
 #preview{display:block;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 /* zoom row */
 #zoom-row{display:flex;align-items:center;gap:8px;padding:5px 10px;flex-shrink:0;background:var(--sur);border-top:1px solid var(--bdl);}
@@ -708,6 +710,7 @@ let activeCat=CATS[0], selIdx=0, selSize=800;
 let matSize=1600; // 素材コピーの上限サイズ（ギャラリー画面のS/M/L）
 let borderStyle='none', borderColor='#ffffff', borderWidth=6;
 let userImg=null, photoOx=0, photoOy=0, fillMode='photo';
+let ghostRect=null, ghostOn=false, ghostOffTimer=null; // 写真を動かす間の薄い全体表示（drawGhost）
 let shapeRotation=0;
 let dtStyle='film', dtInk='#ffffff', dtUrl=null, dtBlob=null;
 
@@ -1261,6 +1264,7 @@ function drawSlotPhotos(pCtx,size,guide){
       const sc=Math.max(r.w/s.img.width,r.h/s.img.height)*(s.zoom/100);
       const w=s.img.width*sc, h=s.img.height*sc;
       cx.drawImage(s.img,r.x+(r.w-w)/2+s.ox*k2,r.y+(r.h-h)/2+s.oy*k2,w,h);
+      if(guide&&k===slotState.active) ghostRect={img:s.img,x:r.x+(r.w-w)/2+s.ox*k2,y:r.y+(r.h-h)/2+s.oy*k2,w,h};
     } else if(guide){
       // 空の枠：プレビューでだけ薄いグレーと「＋」を出す（書き出しには入らない）
       cx.fillStyle='#e8e4de'; cx.fillRect(r.x,r.y,r.w,r.h);
@@ -1339,7 +1343,7 @@ if(uploadLabel){
 }
 
 // ── Zoom ──
-document.getElementById('zoom').oninput=function(){ document.getElementById('zoom-val').textContent=this.value+'%'; render(); };
+document.getElementById('zoom').oninput=function(){ document.getElementById('zoom-val').textContent=this.value+'%'; ghostStart(); render(); ghostEnd(700); };
 document.getElementById('zoom-reset').onclick=()=>{ document.getElementById('zoom').value=100; document.getElementById('zoom-val').textContent='100%'; if(hasPhoto())render(); };
 
 // ── Drag ──
@@ -1362,6 +1366,7 @@ previewEl.addEventListener('pointerdown',e=>{
     oy: photoOy
   };
   previewEl.style.cursor='grabbing';
+  ghostStart();
 });
 previewEl.addEventListener('pointermove',e=>{
   if(!dragState)return;
@@ -1377,9 +1382,10 @@ previewEl.addEventListener('pointerup',e=>{
   // 動かさずにタップした空の枠 → その枠に入れる写真を選ぶ
   if(dragState&&slotState&&dragState.tapSlot>=0&&!userImg&&Math.hypot(e.clientX-dragState.startX,e.clientY-dragState.startY)<8) fileIn.click();
   dragState=null; previewEl.style.cursor='grab';
+  if(!lastPinchDist) ghostEnd(250);
 });
-previewEl.addEventListener('pointercancel',()=>{ dragState=null; previewEl.style.cursor='grab'; });
-previewEl.addEventListener('touchstart',e=>{ if(e.touches.length===2){ dragState=null; lastPinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); }},{passive:true});
+previewEl.addEventListener('pointercancel',()=>{ dragState=null; previewEl.style.cursor='grab'; ghostEnd(250); });
+previewEl.addEventListener('touchstart',e=>{ if(e.touches.length===2){ dragState=null; ghostStart(); lastPinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); }},{passive:true});
 previewEl.addEventListener('touchmove',e=>{
   if(e.touches.length===2&&lastPinchDist){
     e.preventDefault();
@@ -1390,7 +1396,7 @@ previewEl.addEventListener('touchmove',e=>{
     lastPinchDist=dist; render();
   }
 },{passive:false});
-previewEl.addEventListener('touchend',()=>{ lastPinchDist=null; });
+previewEl.addEventListener('touchend',e=>{ lastPinchDist=null; if(!e.touches.length) ghostEnd(250); });
 
 // ── applyTransform / drawShapeElements / drawShapeMask / renderToCanvas ──
 function applyTransform(ctx,tf){
@@ -1653,6 +1659,7 @@ function renderToCanvas(canvas,size,guide){
   const previewW=previewBaseSize||240;
   const ox=photoOx*(size/previewW);
   const oy=photoOy*(size/previewW);
+  if(guide) ghostRect=null;
   const photoC=document.createElement('canvas'); photoC.width=size; photoC.height=size;
   const pCtx=photoC.getContext('2d');
   if(slotState){
@@ -1660,6 +1667,7 @@ function renderToCanvas(canvas,size,guide){
   } else if(userImg){
     const sc=Math.max(size/userImg.width,size/userImg.height)*zoom;
     pCtx.drawImage(userImg,(size-userImg.width*sc)/2+ox,(size-userImg.height*sc)/2+oy,userImg.width*sc,userImg.height*sc);
+    if(guide) ghostRect={img:userImg,x:(size-userImg.width*sc)/2+ox,y:(size-userImg.height*sc)/2+oy,w:userImg.width*sc,h:userImg.height*sc};
     const maskC=document.createElement('canvas'); maskC.width=size; maskC.height=size;
     drawShapeMask(maskC.getContext('2d'),size);
     pCtx.globalCompositeOperation='destination-in'; pCtx.drawImage(maskC,0,0);
@@ -1708,6 +1716,41 @@ function rotateShape(){
   if(hasPhoto()) render();
 }
 
+// ── 写真を動かしている間だけ、シェイプの外にはみ出した写真全体をうっすら見せる（2026-12-11 kumiさん）──
+// 画面全体に重ねた透明のcanvas（タップは下に素通し）に、写真全体を薄く描いてから
+// プレビューの絵がある所だけ消して、くっきりした切り抜きの上に薄い写真が重ならないようにする。
+// 外枠には写真の端がわかるよう細い点線を引く。指を離すとふわっと消える。書き出しには入らない。
+// 親要素の overflow や transform の影響を受けないよう body 直下に置く
+{const g=document.createElement('canvas'); g.id='ghost'; document.body.appendChild(g);}
+function ghostStart(){
+  if(fillMode==='material'||!userImg) return;
+  clearTimeout(ghostOffTimer); ghostOn=true;
+  document.getElementById('ghost').classList.add('on'); drawGhost();
+}
+function ghostEnd(delay){
+  clearTimeout(ghostOffTimer);
+  ghostOffTimer=setTimeout(()=>{ ghostOn=false; document.getElementById('ghost').classList.remove('on'); },delay||0);
+}
+function drawGhost(){
+  const g=document.getElementById('ghost'), cv=document.getElementById('preview');
+  const dpr=window.devicePixelRatio||1, W=window.innerWidth, H=window.innerHeight;
+  if(g.width!==Math.round(W*dpr)||g.height!==Math.round(H*dpr)){ g.width=Math.round(W*dpr); g.height=Math.round(H*dpr); }
+  const c=g.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,g.width,g.height);
+  if(!ghostRect||!ghostRect.img) return;
+  const rc=cv.getBoundingClientRect(), s=rc.width/cv.width, pad=previewPad||0;
+  const x=rc.left+(pad+ghostRect.x)*s, y=rc.top+(pad+ghostRect.y)*s, w=ghostRect.w*s, h=ghostRect.h*s;
+  c.setTransform(dpr,0,0,dpr,0,0);
+  // 上下のボタン類にはかぶせない：プレビューの灰色の範囲の中だけに描く
+  const ar=document.getElementById('preview-area').getBoundingClientRect();
+  c.save(); c.beginPath(); c.rect(ar.left,ar.top,ar.width,ar.height); c.clip();
+  c.globalAlpha=.38; c.drawImage(ghostRect.img,x,y,w,h); c.globalAlpha=1;
+  c.globalCompositeOperation='destination-out'; c.drawImage(cv,rc.left,rc.top,rc.width,rc.height);
+  c.globalCompositeOperation='source-over';
+  c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=1.5; c.setLineDash([6,5]); c.strokeRect(x,y,w,h); c.setLineDash([]);
+  c.restore();
+}
+window.addEventListener('resize',()=>{ if(ghostOn) drawGhost(); });
+
 function render(){
   if(!hasPhoto()&&!slotState)return;
   try{
@@ -1719,6 +1762,7 @@ function render(){
     const k=box/Math.max(cv.width,cv.height);
     cv.style.width=(cv.width*k)+'px';
     cv.style.height=(cv.height*k)+'px';
+    if(ghostOn) drawGhost();
   }catch(e){
     console.warn('render error:',e);
   }
