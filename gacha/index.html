@@ -333,6 +333,31 @@ const TPL=[
    {t:'img',k:'labelBracket',x:770,y:1450,w:460,r:3},
    {t:'text',s:'wonder',font:'Choco',size:96,x:770,y:1430,r:3},
    {t:'text',s:D_DOT,font:'Milk',size:42,x:770,y:1505,r:3}]},
+ // 2026-12-11 カプセル型に切り抜いた写真＋フレーム12種（シェイプは Desktop/frame_0012、フレームは 3.印刷保管/フレーム）
+ {name:'てんてんのまど',rare:1,bg:{grid:'#f5f2ed',line:'#e2dbd0',step:54},items:[
+   {t:'slot',style:'capsule',deco:'frm01',x:540,y:764,w:640,h:1066,r:0}]},
+ {name:'ふんわりラベンダー',rare:2,bg:{dots:'#f4f0f5',dot:'#e2d8e4',step:60},items:[
+   {t:'slot',style:'capsule',deco:'frm02',x:540,y:764,w:640,h:1066,r:-2}]},
+ {name:'リボンのおてがみ',rare:3,bg:{check:'#fbf6ef',line:'rgba(204,151,164,.22)',step:60},items:[
+   {t:'slot',style:'capsule',deco:'frm03',x:540,y:764,w:640,h:1066,r:0}]},
+ {name:'リボンのだえん',rare:3,bg:{color:'#f6ece9'},items:[
+   {t:'slot',style:'capsule',deco:'frm04',x:540,y:764,w:640,h:1066,r:0}]},
+ {name:'なみなみブルー',rare:2,bg:{stripe:'#eef2f4',line:'#e0e8ec',step:40},items:[
+   {t:'slot',style:'capsule',deco:'frm05',x:540,y:764,w:640,h:1066,r:2}]},
+ {name:'オレンジのなみ',rare:2,bg:{color:'#f3ebe0'},items:[
+   {t:'slot',style:'capsule',deco:'frm06',x:540,y:764,w:640,h:1066,r:-2}]},
+ {name:'ゆらゆらグレー',rare:2,bg:{lined:'#fbf9f4',line:'#d9e2e8',margin:'#e8b4b4',step:64},items:[
+   {t:'slot',style:'capsule',deco:'frm07',x:540,y:764,w:640,h:1066,r:0}]},
+ {name:'しろいてんてん',rare:2,bg:{color:'#92aab7',dark:true},items:[
+   {t:'slot',style:'capsule',deco:'frm08',x:540,y:764,w:640,h:1066,r:0}]},
+ {name:'みどりのふちどり',rare:1,bg:{color:'#e7ece4'},items:[
+   {t:'slot',style:'capsule',deco:'frm09',x:540,y:764,w:640,h:1066,r:-2}]},
+ {name:'かさねせん',rare:1,bg:{grid:'#f3efe8',line:'#e0d8cc',step:54},items:[
+   {t:'slot',style:'capsule',deco:'frm10',x:540,y:764,w:640,h:1066,r:2}]},
+ {name:'くるくるフチ',rare:2,bg:{dots:'#eef1f3',dot:'#d5dde2',step:56},items:[
+   {t:'slot',style:'capsule',deco:'frm11',x:540,y:764,w:640,h:1066,r:0}]},
+ {name:'シンプルカプセル',rare:1,bg:{color:'#ffffff'},items:[
+   {t:'slot',style:'capsule',deco:'frm12',x:540,y:764,w:640,h:1066,r:0}]},
 ];
 TPL.forEach((t,i)=>t.no=i+1);
 // プランナーに貼る用：日付はページ側にあるので入れない（2026-12-10）
@@ -378,6 +403,8 @@ function drawPhoto(c,w,h,p,ph){
   const mx=(dw-w)/2,my=(dh-h)/2;p.ox=Math.max(-mx,Math.min(mx,p.ox));p.oy=Math.max(-my,Math.min(my,p.oy));
   c.drawImage(im,-dw/2+p.ox,-dh/2+p.oy,dw,dh);
 }
+// フレームの範囲（カプセルの幅=1、中心=0 の座標）
+const FRM={"frm01": [-0.5382, -0.8574, 0.5369, 0.8606], "frm02": [-0.5304, -0.8503, 0.5304, 0.8412], "frm03": [-0.6856, -0.9376, 0.6223, 0.9272], "frm04": [-0.5627, -0.8121, 0.5427, 0.8114], "frm05": [-0.6242, -0.7694, 0.6235, 0.9324], "frm06": [-0.6009, -0.9861, 0.6145, 0.8755], "frm07": [-0.5886, -0.8852, 0.597, 0.8632], "frm08": [-0.5071, -0.8076, 0.5019, 0.8186], "frm09": [-0.5298, -0.8347, 0.5336, 0.8438], "frm10": [-0.5802, -0.8516, 0.5886, 0.8347], "frm11": [-0.5757, -0.891, 0.5589, 0.8923], "frm12": [-0.5272, -0.847, 0.5097, 0.8354]};
 function render(c,tpl,photos,opt={}){
   if(!opt.noBg)drawBg(c,tpl.bg);let si=0;
   for(const it of tpl.items){
@@ -397,9 +424,12 @@ function render(c,tpl,photos,opt={}){
       if(it.style==='none'&&!it.flat){shadow(c,true);c.fillStyle='#fff';c.fillRect(-w/2,-h/2,w,h);shadow(c,false);}
       if(it.frame){shadow(c,true);c.fillStyle='rgba(0,0,0,.01)';c.fillRect(-w/2,-h/2,w,h);shadow(c,false);}
       c.save();c.beginPath();
-      if(it.style==='circle')c.arc(0,0,w/2,0,7);else c.rect(-w/2-1,-h/2-1,w+2,h+2);
+      if(it.style==='circle')c.arc(0,0,w/2,0,7);
+      else if(it.style==='capsule'){const R=w/2;c.moveTo(-R,-h/2+R);c.arc(0,-h/2+R,R,Math.PI,0);c.lineTo(R,h/2-R);c.arc(0,h/2-R,R,0,Math.PI);c.closePath();}
+      else c.rect(-w/2-1,-h/2-1,w+2,h+2);
       c.clip();drawPhoto(c,w+2,h+2,p,opt.placeholder);c.restore();
       if(it.frame){const f=it.frame;c.drawImage(IMG[f.k],-w/2-f.x0*FW,-h/2-f.y0*FH,FW,FH);}
+      if(it.deco){const g=FRM[it.deco];c.drawImage(IMG[it.deco],g[0]*w,g[1]*w,(g[2]-g[0])*w,(g[3]-g[1])*w);}
       if(opt.sel===si){c.strokeStyle='#e2da2a';c.lineWidth=10;c.setLineDash([26,18]);
         if(it.style==='circle'){c.beginPath();c.arc(0,0,w/2+4,0,7);c.stroke();}else c.strokeRect(-w/2-4,-h/2-4,w+8,h+8);}
       it._si=si;si++;
