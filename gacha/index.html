@@ -705,6 +705,12 @@ $('#file').onchange=async e=>{
   for(let k=0;k<targets.length&&k<files.length;k++){const img=await loadImg(files[k]);photos[targets[k]]={img,ox:0,oy:0,z:1};}
   sel=-1;draw();
 };
+// 透明な余白を切る（影のうっすらした部分は残す）。同期処理なので共有シートの許可は切れない
+function trimTransparent(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++){const r=y*w*4;for(let x=0;x<w;x++)if(d[r+x*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y;}}
+  if(x1<0)return c;
+  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o;}
 function pngBlobSync(c){const b=atob(c.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:'image/png'});}
 const loadImg=f=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f);});
 let replacing=false;
@@ -713,7 +719,8 @@ $('#sb-change').onclick=()=>{pickFor=sel;replacing=true;$('#file').click();};
 $('#sb-remove').onclick=()=>{photos[sel]=null;sel=-1;draw();};
 $('#again').onclick=()=>{$('#s-edit').classList.remove('on');$('#s-gacha').classList.add('on');document.body.classList.remove('editing');fitCv();scrollTo(0,0);spin();};
 $('#save').onclick=async()=>{
-  const out=document.createElement('canvas');out.width=1080;out.height=CH;render(out.getContext('2d'),tpl,photos,{placeholder:false,noBg:!bgOn});
+  let out=document.createElement('canvas');out.width=1080;out.height=CH;render(out.getContext('2d'),tpl,photos,{placeholder:false,noBg:!bgOn});
+  if(!bgOn)out=trimTransparent(out); // 背景なしは透明の余白を切ってから保存・コピー（2026-12-12）
   // iPad/iPhone：共有シート（コピー・画像を保存・Goodnotes）を出す。
   // iPadOSのSafariはUAが「Mac」なのでUAではなくタッチ対応で見分ける。toBlobを待つとタップの許可が切れるので同期で作る（photocutのSAVEと同じ）
   const blob=pngBlobSync(out);const name=`mamaroku_gacha_${String(tpl.no).padStart(2,'0')}${bgOn?'':'_nobg'}.png`;
